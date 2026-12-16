@@ -167,24 +167,13 @@
     position: absolute;
     inset: 0;
     opacity: .55;
-    background-image: url('../assets/images/kontakt/hero.jpg');
+    background-image: url('../assets/images/navtika/Portoroz_Marina_12.jpg');
     background-position: center;
     background-size: cover;
 }
 
 .visual-photo:after {
-    content: "assets/images/kontakt/hero.jpg";
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    padding: 7px 10px;
-    border-radius: 5px;
-    color: rgba(255,255,255,.52);
-    background: rgba(1, 25, 42, .55);
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: .05em;
+    content: none;
 }
 
 .visual-shade {
@@ -261,12 +250,15 @@
 
 .radar-circle span {
     position: absolute;
-    width: 75px;
-    height: 75px;
-    left: 50%;
-    top: 50%;
-    transform-origin: left top;
-    background: linear-gradient(45deg, rgba(88, 210, 247, .25), transparent 70%);
+    inset: 0;
+    border-radius: 50%;
+    transform-origin: center;
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg 20deg,
+        rgba(88, 210, 247, .28) 20deg 68deg,
+        transparent 68deg 360deg
+    );
     animation: radarSpin 5.5s linear infinite;
 }
 
@@ -275,7 +267,7 @@
     z-index: 2;
     color: white;
     font-size: 19px;
-    transform: rotate(20deg);
+    transform: none;
 }
 
 @keyframes radarSpin {

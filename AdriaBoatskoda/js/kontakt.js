@@ -50,16 +50,50 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    // demo obrazec
+    // Pošiljanje obrazca v SQLite podatkovno bazo preko /api/inquiries
     const contactForm = document.querySelector('#contactForm');
     const formSuccess = document.querySelector('#formSuccess');
 
     if (contactForm) {
-        contactForm.addEventListener('submit', function (event) {
+        contactForm.addEventListener('submit', async function (event) {
             event.preventDefault();
 
-            if (formSuccess) {
-                formSuccess.classList.add('show');
+            const submitBtn = contactForm.querySelector('.send-button');
+            const origHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Pošiljam ... <i class="fa-solid fa-spinner fa-spin"></i>';
+
+            const fd = new FormData(contactForm);
+            const payload = {
+                name: fd.get('name'),
+                email: fd.get('email'),
+                phone: fd.get('phone'),
+                topic: fd.get('topic'),
+                message: fd.get('message')
+            };
+
+            try {
+                if (window.AdriaBoatsAPI) {
+                    const res = await window.AdriaBoatsAPI.request('/api/inquiries', {
+                        method: 'POST',
+                        body: payload
+                    });
+                    if (formSuccess) {
+                        formSuccess.querySelector('strong').textContent = 'Sporočilo je bilo uspešno poslano (št. #' + res.id + ').';
+                        formSuccess.querySelector('span').textContent = 'Tvoje povpraševanje je shranjeno v podatkovni bazi AdriaBoats.';
+                        formSuccess.classList.add('show');
+                    }
+                    window.AdriaBoatsAPI.showToast('Sporočilo je bilo uspešno poslano!');
+                    contactForm.reset();
+                    if (charCount) charCount.textContent = '0';
+                }
+            } catch (err) {
+                if (window.AdriaBoatsAPI) {
+                    window.AdriaBoatsAPI.showToast(err.message, true);
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origHtml;
             }
         });
     }

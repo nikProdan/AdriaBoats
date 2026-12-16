@@ -17,7 +17,7 @@
 .about-hero-photo {
     position: absolute;
     inset: 0;
-    background-image: url('../assets/images/onas/hero.jpg');
+    background-image: url('../assets/images/hero-1.jpg');
     background-position: center;
     background-size: cover;
 }
@@ -235,7 +235,7 @@
     position: absolute;
     inset: 0 35px 0 0;
     border-radius: 18px;
-    background-image: url('../assets/images/onas/zgodba.jpg');
+    background-image: url('../assets/images/navtika/Portoroz_Marina_12.jpg');
     background-position: center;
     background-size: cover;
     box-shadow: 0 25px 65px rgba(8, 46, 73, .14);
@@ -456,7 +456,7 @@
 .sea-statement-photo {
     position: absolute;
     inset: 0;
-    background-image: url('../assets/images/onas/morje.jpg');
+    background-image: url('../assets/images/hero-2.jpg');
     background-position: center;
     background-size: cover;
 }
@@ -534,15 +534,15 @@
 }
 
 .people-buyer .people-photo {
-    background-image: url('../assets/images/onas/kupujem.jpg');
+    background-image: url('../assets/images/navtika/slikaColnaZaNasvet.jpg');
 }
 
 .people-owner .people-photo {
-    background-image: url('../assets/images/onas/lastnik.jpg');
+    background-image: url('../assets/images/navtika/vzdrzevanjeColna.jpg');
 }
 
 .people-explorer .people-photo {
-    background-image: url('../assets/images/onas/raziskujem.jpg');
+    background-image: url('../assets/images/navtika/otoki.jpg');
 }
 
 .people-card:hover .people-photo {

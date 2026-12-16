@@ -71,34 +71,54 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // Iskalnik na domači strani preusmeri na katalog colni.html z ustreznimi filtri
     document.querySelector('#boatSearch').addEventListener('submit', function (event) {
         event.preventDefault();
 
-        const button = this.querySelector('.search-button');
-        const oldText = button.innerHTML;
+        const formData = new FormData(this);
+        const params = new URLSearchParams();
 
-        button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Iščem ...';
+        const typeMap = {
+            'Motorni čoln': 'motorni',
+            'Jadrnica': 'jadrnica',
+            'Jahta': 'jahta',
+            'Gumenjak': 'gumenjak',
+            'Jet ski': 'gumenjak'
+        };
+        const locMap = {
+            'Slovenija': 'slovenija',
+            'Hrvaška': 'hrvaska',
+            'Italija': 'italija'
+        };
 
-        setTimeout(function () {
-            button.innerHTML = oldText;
-        }, 900);
+        const rawType = formData.get('type');
+        const rawLoc = formData.get('location');
+        const rawPrice = formData.get('price');
+        const rawLength = formData.get('length');
+
+        if (rawType && typeMap[rawType]) params.set('type', typeMap[rawType]);
+        if (rawLoc && locMap[rawLoc]) params.set('location', locMap[rawLoc]);
+
+        if (rawPrice === 'do 50.000 €') params.set('price_max', '50000');
+        else if (rawPrice === '50.000 - 150.000 €') { params.set('price_min', '50000'); params.set('price_max', '150000'); }
+        else if (rawPrice === '150.000 - 500.000 €') { params.set('price_min', '150000'); params.set('price_max', '500000'); }
+        else if (rawPrice === 'nad 500.000 €') params.set('price_min', '500000');
+
+        if (rawLength === 'do 8 m') params.set('length_max', '8');
+        else if (rawLength === '8 - 12 m') { params.set('length_min', '8'); params.set('length_max', '12'); }
+        else if (rawLength === '12 - 18 m') { params.set('length_min', '12'); params.set('length_max', '18'); }
+        else if (rawLength === 'nad 18 m') params.set('length_min', '18');
+
+        const qs = params.toString();
+        window.location.href = 'colni.html' + (qs ? '?' + qs : '');
     });
 
 
-    // srčki na oglasih
-    document.querySelectorAll('.favorite').forEach(function (button) {
-        button.addEventListener('click', function () {
-            button.classList.toggle('active');
-        });
-    });
-
-
-    // carousel za čolne
+    // carousel za čolne (dinamično naloženi iz backend API-ja)
     const boatTrack = document.querySelector('.boat-track');
-    const boatCards = document.querySelectorAll('.boat-card');
     const boatPrev = document.querySelector('.boat-prev');
     const boatNext = document.querySelector('.boat-next');
-
+    let boatCards = Array.from(document.querySelectorAll('.boat-card'));
     let boatIndex = 0;
 
     function boatsPerView() {
@@ -108,6 +128,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function moveBoats() {
+        if (!boatCards.length) return;
         const firstCard = boatCards[0];
         const gap = 14;
         const cardWidth = firstCard.getBoundingClientRect().width + gap;
@@ -125,10 +146,71 @@ document.addEventListener('DOMContentLoaded', function () {
         moveBoats();
     });
 
+    function typeLabel(t) {
+        const map = { motorni: 'Motorni čoln', jadrnica: 'Jadrnica', jahta: 'Motorna jahta', gumenjak: 'Gumenjak', katamaran: 'Katamaran' };
+        return map[t] || t;
+    }
 
-    // novice - 8 kartic in carousel
+    async function loadFeaturedBoats() {
+        if (!window.AdriaBoatsAPI) return;
+        try {
+            const data = await window.AdriaBoatsAPI.request('/api/boats?sort=newest');
+            const boats = (data.boats || []).slice(0, 8);
+            if (!boats.length) return;
+
+            const favs = window.AdriaBoatsAPI.getFavoriteIds();
+            boatTrack.innerHTML = boats.map(b => {
+                const isFav = favs.has(b.id);
+                const tagHtml = b.is_top
+                    ? '<span class="boat-tag dark">TOP</span>'
+                    : (b.condition === 'novo' ? '<span class="boat-tag">Nov</span>' : '');
+                return `
+                    <article class="boat-card" data-boat-id="${b.id}" style="cursor:pointer;">
+                        <div class="boat-photo">
+                            <div class="boat-image" style="background-image: url('${b.image_url}');"></div>
+                            ${tagHtml}
+                            <span class="price">${window.AdriaBoatsAPI.formatPrice(b.price)}</span>
+                            <button class="favorite ${isFav ? 'active' : ''}" type="button" aria-label="Priljubljen">
+                                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            </button>
+                        </div>
+                        <div class="boat-info">
+                            <h3>${b.brand} ${b.name}</h3>
+                            <p>${b.length} m <span></span> ${b.year} <span></span> ${typeLabel(b.type)}</p>
+                            <small><i class="fa-solid fa-location-dot"></i> ${b.location_city}</small>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            boatCards = Array.from(document.querySelectorAll('.boat-card'));
+            boatIndex = 0;
+            moveBoats();
+
+            boatCards.forEach(card => {
+                const id = card.dataset.boatId;
+                card.querySelector('.favorite').addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    window.AdriaBoatsAPI.toggleFavorite(id);
+                });
+                card.addEventListener('click', function () {
+                    window.AdriaBoatsAPI.openBoatDetailModal(id);
+                });
+            });
+        } catch (err) {
+            // Obdrži statični fallback, če backend ni zagnan
+            document.querySelectorAll('.favorite').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    button.classList.toggle('active');
+                });
+            });
+        }
+    }
+
+
+    // novice - dinamično naložene iz API-ja
     const newsTrack = document.querySelector('.news-track');
-    const newsCards = document.querySelectorAll('.news-card');
+    let newsCards = Array.from(document.querySelectorAll('.news-card'));
     const newsPrev = document.querySelector('.news-prev');
     const newsNext = document.querySelector('.news-next');
     const newsDots = document.querySelector('.news-dots');
@@ -163,6 +245,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function moveNews() {
+        if (!newsCards.length) return;
         const card = newsCards[0];
         const gap = 18;
         const cardWidth = card.getBoundingClientRect().width + gap;
@@ -187,8 +270,53 @@ document.addEventListener('DOMContentLoaded', function () {
         moveNews();
     });
 
-    makeNewsDots();
+    async function loadNews() {
+        if (!window.AdriaBoatsAPI) return;
+        try {
+            const data = await window.AdriaBoatsAPI.request('/api/news');
+            const items = data.news || [];
+            if (!items.length) return;
 
+            newsTrack.innerHTML = items.map(n => `
+                <article class="news-card" data-news-id="${n.id}" style="cursor:pointer;">
+                    <div class="news-image" style="background-image: url('${n.image_url}');"></div>
+                    <div class="news-content">
+                        <small>${n.date_label}</small>
+                        <h3>${n.title}</h3>
+                        <p>${n.excerpt}</p>
+                        <a href="#" data-read-news="${n.id}">Preberi več →</a>
+                    </div>
+                </article>
+            `).join('');
+
+            newsCards = Array.from(document.querySelectorAll('.news-card'));
+            makeNewsDots();
+
+            items.forEach(item => {
+                const card = newsTrack.querySelector(`[data-news-id="${item.id}"]`);
+                if (card) {
+                    card.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        window.AdriaBoatsAPI.openArticleModal(
+                            'NOVICE IN NASVETI',
+                            item.title,
+                            item.date_label,
+                            item.image_url,
+                            `<p>${item.content}</p>`
+                        );
+                    });
+                }
+            });
+        } catch (_) {
+            makeNewsDots();
+        }
+    }
+
+    makeNewsDots();
+    loadFeaturedBoats();
+    loadNews();
+
+    window.addEventListener('adriaboats:boats-updated', loadFeaturedBoats);
 
     window.addEventListener('resize', function () {
         const maxBoats = Math.max(0, boatCards.length - boatsPerView());

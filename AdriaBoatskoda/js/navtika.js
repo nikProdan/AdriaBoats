@@ -9,14 +9,14 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // hiter iskalnik po kategorijah
+    // hiter iskalnik po kategorijah in vodičih
     const finder = document.querySelector('#nauticsFinder');
     const search = document.querySelector('#nauticsSearch');
     const area = document.querySelector('#areaFilter');
     const message = document.querySelector('#finderMessage');
     const categoryCards = Array.from(document.querySelectorAll('.nautics-category'));
 
-    function filterCategories() {
+    async function filterCategories() {
         const words = search.value.trim().toLowerCase();
         const selectedArea = area.value;
         let shown = 0;
@@ -29,6 +29,8 @@ document.addEventListener('DOMContentLoaded', function () {
             card.classList.toggle('hidden-card', !show);
             if (show) shown++;
         });
+
+        await loadGuides(selectedArea, words);
 
         message.classList.add('show');
 
@@ -56,33 +58,38 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 
-    // mini planner
+    // mini planner povezan z /api/nautics/plan-route
     const planner = document.querySelector('#routePlanner');
     const routeResult = document.querySelector('#routeResult');
 
-    planner.addEventListener('submit', function (event) {
+    planner.addEventListener('submit', async function (event) {
         event.preventDefault();
 
         const start = document.querySelector('#routeStart').value;
         const style = document.querySelector('#routeStyle').value;
         const pace = document.querySelector('#routePace').value;
 
-        let days = '1 dan';
-        if (style === 'weekend') days = '2–3 dni';
-        if (style === 'tour') days = '4+ dni';
+        try {
+            if (window.AdriaBoatsAPI) {
+                const res = await window.AdriaBoatsAPI.request('/api/nautics/plan-route', {
+                    method: 'POST',
+                    body: { start, style, pace }
+                });
+                routeResult.innerHTML = `
+                    <strong>${res.start}</strong> · ${res.duration} · ${res.pace_text}<br>
+                    <span style="display:block;margin-top:6px;"><b>Predlog rute:</b> ${res.itinerary}</span>
+                `;
+                return;
+            }
+        } catch (_) {}
 
-        let paceText = 'umirjen tempo z več postanki';
-        if (pace === 'balanced') paceText = 'uravnotežen tempo';
-        if (pace === 'active') paceText = 'aktivnejši tempo z več plovbe';
-
-        routeResult.innerHTML = '<strong>' + start + '</strong> · ' + days + ' · ' + paceText +
-            '. Pred odhodom preveri vreme, doseg, gorivo, karte in lokalne omejitve.';
+        routeResult.innerHTML = '<strong>' + start + '</strong> · Predlog poti pripravljen.';
     });
 
 
-    // carousel vodičev
+    // carousel vodičev (dinamično iz API-ja)
     const track = document.querySelector('.guide-track');
-    const cards = document.querySelectorAll('.guide-card');
+    let cards = Array.from(document.querySelectorAll('.guide-card'));
     const prev = document.querySelector('.guide-prev');
     const next = document.querySelector('.guide-next');
 
@@ -95,6 +102,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function moveGuides() {
+        if (!cards.length) return;
         const card = cards[0];
         const gap = 16;
         const cardWidth = card.getBoundingClientRect().width + gap;
@@ -115,6 +123,119 @@ document.addEventListener('DOMContentLoaded', function () {
         guideIndex = guideIndex <= 0 ? max : guideIndex - 1;
         moveGuides();
     });
+
+    async function loadGuides(areaVal = '', qVal = '') {
+        if (!window.AdriaBoatsAPI) return;
+        try {
+            const params = new URLSearchParams();
+            if (areaVal) params.set('area', areaVal);
+            if (qVal) params.set('q', qVal);
+            const data = await window.AdriaBoatsAPI.request('/api/nautics/guides?' + params.toString());
+            const list = data.guides || [];
+            if (!list.length) return;
+
+            track.innerHTML = list.map(g => `
+                <article class="guide-card" data-guide-id="${g.id}" style="cursor:pointer;">
+                    <div class="guide-image" style="background-image: url('${g.image_url}');"></div>
+                    <div class="guide-info">
+                        <span>${g.category_label} · ${g.read_time}</span>
+                        <h3>${g.title}</h3>
+                        <p>${g.excerpt}</p>
+                        <a href="#">Preberi vodič →</a>
+                    </div>
+                </article>
+            `).join('');
+
+            cards = Array.from(document.querySelectorAll('.guide-card'));
+            guideIndex = 0;
+            moveGuides();
+
+            list.forEach(g => {
+                const el = track.querySelector(`[data-guide-id="${g.id}"]`);
+                if (el) {
+                    el.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        window.AdriaBoatsAPI.openArticleModal(
+                            g.category_label + ' · ' + g.read_time,
+                            g.title,
+                            'Navtični vodič AdriaBoats',
+                            g.image_url,
+                            `<p>${g.content}</p>`
+                        );
+                    });
+                }
+            });
+        } catch (_) {}
+    }
+
+    async function loadMarinasAndServices() {
+        if (!window.AdriaBoatsAPI) return;
+        try {
+            const mData = await window.AdriaBoatsAPI.request('/api/nautics/marinas');
+            const mGrid = document.querySelector('.marina-grid');
+            if (mGrid && mData.marinas && mData.marinas.length) {
+                mGrid.innerHTML = mData.marinas.map(m => `
+                    <article class="marina-card" data-marina-id="${m.id}" style="cursor:pointer;">
+                        <div class="marina-image" style="background-image: url('${m.image_url}');"><span>${m.region}</span></div>
+                        <div><h3>${m.title}</h3><p>${m.excerpt}</p><a href="#">Poglej območje →</a></div>
+                    </article>
+                `).join('');
+
+                mData.marinas.forEach(m => {
+                    const el = mGrid.querySelector(`[data-marina-id="${m.id}"]`);
+                    if (el) {
+                        el.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            window.AdriaBoatsAPI.openArticleModal(
+                                'MARINA · ' + m.region.toUpperCase(),
+                                m.title,
+                                `Št. privezov: ${m.berths} · VHF kanal: ${m.vhf_channel}`,
+                                m.image_url,
+                                `<p>${m.details}</p>`
+                            );
+                        });
+                    }
+                });
+            }
+
+            const sData = await window.AdriaBoatsAPI.request('/api/nautics/services');
+            const sList = document.querySelector('.service-list');
+            const iconMap = {
+                motor: 'fa-gear',
+                elektrika: 'fa-bolt',
+                trup: 'fa-brush',
+                transport: 'fa-truck'
+            };
+            if (sList && sData.services && sData.services.length) {
+                sList.innerHTML = sData.services.map(s => `
+                    <a href="#" data-service-id="${s.id}">
+                        <i class="fa-solid ${iconMap[s.category] || 'fa-wrench'}"></i>
+                        <div><strong>${s.title}</strong><span>${s.subtitle}</span></div>
+                        <b>→</b>
+                    </a>
+                `).join('');
+
+                sData.services.forEach(s => {
+                    const el = sList.querySelector(`[data-service-id="${s.id}"]`);
+                    if (el) {
+                        el.addEventListener('click', function (e) {
+                            e.preventDefault();
+                            window.AdriaBoatsAPI.openArticleModal(
+                                'SERVISNI IMENIK',
+                                s.title + ' — ' + s.provider_name,
+                                `${s.location} · Tel: ${s.phone}`,
+                                null,
+                                `<p>${s.description}</p><p style="margin-top:10px;"><strong>Kontakt:</strong> <a href="mailto:${s.email}">${s.email}</a> | ${s.phone}</p>`
+                            );
+                        });
+                    }
+                });
+            }
+        } catch (_) {}
+    }
+
+    loadGuides();
+    loadMarinasAndServices();
 
     window.addEventListener('resize', moveGuides);
 
