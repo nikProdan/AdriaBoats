@@ -219,7 +219,7 @@ Na strani **O nas** sta predstavljena namen in vrednote projekta AdriaBoats.
 
 | Težava | Rešitev |
 |---|---|
-| Stran se ne odpre | Preverite, ali strežnik teče, nato odprite `http://127.0.0.1:5000`. |
+| Stran se ne odpre | Preverite, ali strežnik teče, nato odprite `http://127.0.0.1:5000`. Če uporabljate drugačen Port ga uredite v api.js| 
 | Oglasi se ne naložijo | Strani ne odpirajte z neposrednim dvoklikom na HTML; zaženite jo prek strežnika. |
 | `start.bat` javi, da Python ni najden | Namestite Python in med namestitvijo izberite **Add to PATH**. |
 | Ikone se ne prikažejo | Preverite internetno povezavo in osvežite stran. |
