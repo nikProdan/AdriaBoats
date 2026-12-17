@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="sl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Čolni | AdriaBoats</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/colni.css">
+    <link rel="stylesheet" href="css/complete.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/marketplace.css">
+
+    <script src="js/colni.js" defer></script>
+    <script src="js/fallback-data.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/complete.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a class="brand" href="index.html">
+            <img src="assets/logo.svg" alt="AdriaBoats">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Domov</a>
+            <a class="active" href="colni.html">Čolni</a>
+            <a href="navtika.html">Navtika</a>
+            <a href="novice.html">Novice</a>
+            <a href="onas.html">O nas</a>
+            <a href="kontakt.html">Kontakt</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="header-icon" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="header-icon" type="button"><i class="fa-regular fa-heart"></i></button>
+            <a class="header-icon account-link" href="racun.html" aria-label="Moj račun"><i class="fa-regular fa-user"></i></a>
+
+            <a class="post-ad" href="oddaj-oglas.html">
+                <span>+</span> Oddaj oglas
+            </a>
+
+            <button class="menu-button" type="button">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<main class="boats-page">
+
+    <section class="catalog-intro">
+        <div class="section intro-inner">
+            <div>
+                <span class="mini-title">ADRIABOATS MARKET</span>
+                <h1>Najdi čoln, ki ti ustreza.</h1>
+                <p>Od majhnih športnih čolnov do jaht za daljša potovanja po Jadranu.</p>
+            </div>
+
+            <div class="intro-stat">
+                <strong>72</strong>
+                <span>aktivnih oglasov</span>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- napredni konfigurator -->
+    <section class="boat-config section">
+
+        <div class="config-head">
+            <div>
+                <span>NAPREDNO ISKANJE</span>
+                <h2>Sestavi svoj popoln čoln</h2>
+            </div>
+
+            <button class="reset-filters" type="button" id="resetFilters">
+                <i class="fa-solid fa-rotate-left"></i> Ponastavi
+            </button>
+        </div>
+
+        <form id="catalogFilters">
+            <div class="main-filters">
+
+                <label class="config-field wide-field">
+                    <span>Iskanje</span>
+                    <div class="input-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input id="searchText" type="text" placeholder="Znamka, model ali ključna beseda ...">
+                    </div>
+                </label>
+
+                <label class="config-field">
+                    <span>Vrsta plovila</span>
+                    <select id="typeFilter">
+                        <option value="">Vse vrste</option>
+                        <option value="motorni">Motorni čoln</option>
+                        <option value="jadrnica">Jadrnica</option>
+                        <option value="jahta">Jahta</option>
+                        <option value="gumenjak">Gumenjak</option>
+                        <option value="katamaran">Katamaran</option>
+                        <option value="jetski">Jet ski</option>
+                    </select>
+                </label>
+
+                <label class="config-field">
+                    <span>Znamka</span>
+                    <select id="brandFilter">
+                        <option value="">Vse znamke</option>
+                        <option>Absolute</option>
+                        <option>Azimut</option>
+                        <option>Bali</option>
+                        <option>Capelli</option>
+                        <option>Cranchi</option>
+                        <option>De Antonio</option>
+                        <option>Dufour</option>
+                        <option>Hanse</option>
+                        <option>Invictus</option>
+                        <option>Nimbus</option>
+                        <option>Ranieri</option>
+                        <option>Saxdor</option>
+                        <option>Yamaha</option>
+                        <option>Axopar</option>
+                        <option>Beneteau</option>
+                        <option>Bavaria</option>
+                        <option>Fairline</option>
+                        <option>Fjord</option>
+                        <option>Jeanneau</option>
+                        <option>Lagoon</option>
+                        <option>Pardo</option>
+                        <option>Princess</option>
+                        <option>Quicksilver</option>
+                        <option>Sea Ray</option>
+                        <option>Zodiac</option>
+                    </select>
+                </label>
+
+                <label class="config-field">
+                    <span>Lokacija</span>
+                    <select id="locationFilter">
+                        <option value="">Kjerkoli</option>
+                        <option value="slovenija">Slovenija</option>
+                        <option value="hrvaska">Hrvaška</option>
+                        <option value="italija">Italija</option>
+                    </select>
+                </label>
+
+            </div>
+
+
+            <div class="range-row">
+
+                <div class="range-box">
+                    <span>Cena</span>
+                    <div>
+                        <input id="priceMin" type="number" min="0" placeholder="Od €">
+                        <b>–</b>
+                        <input id="priceMax" type="number" min="0" placeholder="Do €">
+                    </div>
+                </div>
+
+                <div class="range-box">
+                    <span>Letnik</span>
+                    <div>
+                        <input id="yearMin" type="number" min="1980" max="2030" placeholder="Od">
+                        <b>–</b>
+                        <input id="yearMax" type="number" min="1980" max="2030" placeholder="Do">
+                    </div>
+                </div>
+
+                <div class="range-box">
+                    <span>Dolžina</span>
+                    <div>
+                        <input id="lengthMin" type="number" min="0" step="0.1" placeholder="Od m">
+                        <b>–</b>
+                        <input id="lengthMax" type="number" min="0" step="0.1" placeholder="Do m">
+                    </div>
+                </div>
+
+                <label class="config-field condition-field">
+                    <span>Stanje</span>
+                    <select id="conditionFilter">
+                        <option value="">Novo in rabljeno</option>
+                        <option value="novo">Novo</option>
+                        <option value="rabljeno">Rabljeno</option>
+                    </select>
+                </label>
+
+            </div>
+
+
+            <div class="extra-filters" id="extraFilters">
+
+                <label class="config-field">
+                    <span>Gorivo</span>
+                    <select id="fuelFilter">
+                        <option value="">Vse</option>
+                        <option value="diesel">Diesel</option>
+                        <option value="bencin">Bencin</option>
+                        <option value="electric">Električni</option>
+                    </select>
+                </label>
+
+                <label class="config-field">
+                    <span>Pogon</span>
+                    <select id="driveFilter">
+                        <option value="">Vsi pogoni</option>
+                        <option value="outboard">Izvenkrmni</option>
+                        <option value="inboard">Vgrajeni motor</option>
+                        <option value="sail">Jadra</option>
+                    </select>
+                </label>
+
+                <label class="config-field">
+                    <span>Kabine</span>
+                    <select id="cabinsFilter">
+                        <option value="">Ni pomembno</option>
+                        <option value="1">1+</option>
+                        <option value="2">2+</option>
+                        <option value="3">3+</option>
+                        <option value="4">4+</option>
+                    </select>
+                </label>
+
+                <label class="config-field">
+                    <span>Prodajalec</span>
+                    <select id="sellerFilter">
+                        <option value="">Vsi prodajalci</option>
+                        <option value="dealer">Trgovec</option>
+                        <option value="private">Zasebnik</option>
+                    </select>
+                </label>
+
+            </div>
+
+
+            <div class="config-bottom">
+                <button class="more-filters" id="moreFilters" type="button">
+                    <i class="fa-solid fa-sliders"></i>
+                    Dodatni filtri
+                    <i class="fa-solid fa-chevron-down arrow"></i>
+                </button>
+
+                <div class="check-options">
+                    <label><input id="topOnly" type="checkbox"> samo TOP oglasi</label>
+                    <label><input id="newerOnly" type="checkbox"> letnik 2022+</label>
+                </div>
+
+                <button class="filter-button" type="submit">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Prikaži oglase
+                </button>
+            </div>
+        </form>
+
+    </section>
+
+
+    <!-- hitri filtri -->
+    <section class="quick-row section">
+        <button class="quick-chip active" data-type="">Vsi čolni</button>
+        <button class="quick-chip" data-type="motorni"><i class="fa-solid fa-ship"></i> Motorni</button>
+        <button class="quick-chip" data-type="jadrnica"><i class="fa-solid fa-sailboat"></i> Jadrnice</button>
+        <button class="quick-chip" data-type="jahta"><i class="fa-solid fa-anchor"></i> Jahte</button>
+        <button class="quick-chip" data-type="gumenjak"><i class="fa-solid fa-water"></i> Gumenjaki</button>
+        <button class="quick-chip" data-type="katamaran"><i class="fa-solid fa-compass"></i> Katamarani</button>
+        <button class="quick-chip" data-type="jetski"><i class="fa-solid fa-water"></i> Jet ski</button>
+    </section>
+
+    <section class="section market-filter-tools" aria-label="Aktivni filtri">
+        <div class="active-filter-list" id="activeFilterList"></div>
+        <button class="save-search-btn" id="saveSearchBtn" type="button"><i class="fa-regular fa-bookmark"></i> Shrani iskanje</button>
+    </section>
+
+
+    <!-- top oglasi -->
+    <section class="catalog-section section top-listings" id="topAds">
+
+        <div class="catalog-title">
+            <div>
+                <span class="top-label"><i class="fa-solid fa-star"></i> TOP OGLASI</span>
+                <h2>Izpostavljena ponudba</h2>
+                <p>Izbrani oglasi, ki jih je vredno pogledati najprej.</p>
+            </div>
+
+            <span class="small-note">Premium izbor AdriaBoats</span>
+        </div>
+
+        <div class="listing-grid top-grid">
+
+            <article class="catalog-card top-ad" data-top="1" data-name="Axopar 37 XC Cross Cabin" data-brand="Axopar" data-type="motorni" data-location="slovenija" data-price="245000" data-year="2024" data-length="11.5" data-condition="novo" data-fuel="bencin" data-drive="outboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/2024-axopar-37-xc-cross-cabin-power-10255067-20260717093630956-2.jpg');">
+                    <!-- slika: assets/images/colni/top-1.jpg -->
+                    <span class="premium-badge"><i class="fa-solid fa-star"></i> TOP</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 18</span>
+                </div>
+
+                <div class="listing-body">
+                    <div class="listing-name">
+                        <div><small>AXOPAR</small><h3>37 XC Cross Cabin</h3></div>
+                        <strong>€ 245.000</strong>
+                    </div>
+
+                    <div class="spec-row">
+                        <span><i class="fa-solid fa-ruler-horizontal"></i> 11.5 m</span>
+                        <span><i class="fa-regular fa-calendar"></i> 2024</span>
+                        <span><i class="fa-solid fa-gas-pump"></i> Bencin</span>
+                    </div>
+
+                    <div class="card-bottom">
+                        <span><i class="fa-solid fa-location-dot"></i> Koper, Slovenija</span>
+                        <a href="oglas.html?id=1">Podrobnosti <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </article>
+
+
+            <article class="catalog-card top-ad" data-top="1" data-name="Princess V50" data-brand="Princess" data-type="jahta" data-location="slovenija" data-price="1250000" data-year="2022" data-length="15.5" data-condition="rabljeno" data-fuel="diesel" data-drive="inboard" data-cabins="3" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/princessv50.jpg');">
+                    <!-- slika: assets/images/colni/top-2.jpg -->
+                    <span class="premium-badge"><i class="fa-solid fa-star"></i> TOP</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 26</span>
+                </div>
+
+                <div class="listing-body">
+                    <div class="listing-name">
+                        <div><small>PRINCESS</small><h3>V50</h3></div>
+                        <strong>€ 1.250.000</strong>
+                    </div>
+
+                    <div class="spec-row">
+                        <span><i class="fa-solid fa-ruler-horizontal"></i> 15.5 m</span>
+                        <span><i class="fa-regular fa-calendar"></i> 2022</span>
+                        <span><i class="fa-solid fa-gas-pump"></i> Diesel</span>
+                    </div>
+
+                    <div class="card-bottom">
+                        <span><i class="fa-solid fa-location-dot"></i> Portorož, Slovenija</span>
+                        <a href="oglas.html?id=2">Podrobnosti <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </article>
+
+
+            <article class="catalog-card top-ad" data-top="1" data-name="Jeanneau Sun Odyssey 410" data-brand="Jeanneau" data-type="jadrnica" data-location="hrvaska" data-price="185000" data-year="2023" data-length="12.4" data-condition="rabljeno" data-fuel="diesel" data-drive="sail" data-cabins="3" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/jadarnica.jpg');">
+                    <!-- slika: assets/images/colni/top-3.jpg -->
+                    <span class="premium-badge"><i class="fa-solid fa-star"></i> TOP</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 21</span>
+                </div>
+
+                <div class="listing-body">
+                    <div class="listing-name">
+                        <div><small>JEANNEAU</small><h3>Sun Odyssey 410</h3></div>
+                        <strong>€ 185.000</strong>
+                    </div>
+
+                    <div class="spec-row">
+                        <span><i class="fa-solid fa-ruler-horizontal"></i> 12.4 m</span>
+                        <span><i class="fa-regular fa-calendar"></i> 2023</span>
+                        <span><i class="fa-solid fa-wind"></i> Jadra</span>
+                    </div>
+
+                    <div class="card-bottom">
+                        <span><i class="fa-solid fa-location-dot"></i> Pula, Hrvaška</span>
+                        <a href="oglas.html?id=3">Podrobnosti <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </article>
+
+
+            <article class="catalog-card top-ad" data-top="1" data-name="Pardo 43" data-brand="Pardo" data-type="motorni" data-location="hrvaska" data-price="690000" data-year="2024" data-length="13.45" data-condition="novo" data-fuel="diesel" data-drive="inboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/pardo43.jpg');">
+                    <!-- slika: assets/images/colni/top-4.jpg -->
+                    <span class="premium-badge"><i class="fa-solid fa-star"></i> TOP</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 32</span>
+                </div>
+
+                <div class="listing-body">
+                    <div class="listing-name">
+                        <div><small>PARDO</small><h3>Pardo 43</h3></div>
+                        <strong>€ 690.000</strong>
+                    </div>
+
+                    <div class="spec-row">
+                        <span><i class="fa-solid fa-ruler-horizontal"></i> 13.45 m</span>
+                        <span><i class="fa-regular fa-calendar"></i> 2024</span>
+                        <span><i class="fa-solid fa-gas-pump"></i> Diesel</span>
+                    </div>
+
+                    <div class="card-bottom">
+                        <span><i class="fa-solid fa-location-dot"></i> Rovinj, Hrvaška</span>
+                        <a href="oglas.html?id=4">Podrobnosti <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- vsi oglasi -->
+    <section class="catalog-section section all-listings">
+
+        <div class="results-toolbar">
+            <div>
+                <h2>Vsi oglasi</h2>
+                <p><strong id="resultCount">72</strong> zadetkov po trenutnih filtrih</p>
+            </div>
+
+            <div class="toolbar-right">
+                <label>
+                    Razvrsti:
+                    <select id="sortSelect">
+                        <option value="newest">Najnovejši</option>
+                        <option value="price-low">Cena: najnižja</option>
+                        <option value="price-high">Cena: najvišja</option>
+                        <option value="year">Letnik</option>
+                        <option value="length">Dolžina</option>
+                    </select>
+                </label>
+
+                <div class="view-buttons">
+                    <button class="view-btn active" type="button" data-view="grid"><i class="fa-solid fa-grip"></i></button>
+                    <button class="view-btn" type="button" data-view="list" title="Seznam"><i class="fa-solid fa-list"></i></button>
+                    <button class="view-btn" type="button" data-view="map" title="Zemljevid"><i class="fa-solid fa-map-location-dot"></i></button>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="listing-grid" id="allListings">
+
+            <article class="catalog-card" data-top="0" data-name="Beneteau Flyer 10" data-brand="Beneteau" data-type="motorni" data-location="slovenija" data-price="320000" data-year="2023" data-length="10.1" data-condition="rabljeno" data-fuel="bencin" data-drive="outboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/BeneteauFlyer.jpg');">
+                    <!-- slika: assets/images/colni/boat-1.jpg -->
+                    <span class="small-badge">PREVERJEN</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 16</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>BENETEAU</small><h3>Flyer 10</h3></div><strong>€ 320.000</strong></div>
+                    <div class="spec-row"><span>10.1 m</span><span>2023</span><span>2 × 300 KM</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Izola, Slovenija</span><a href="oglas.html?id=5">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Lagoon 42" data-brand="Lagoon" data-type="katamaran" data-location="hrvaska" data-price="520000" data-year="2022" data-length="12.8" data-condition="rabljeno" data-fuel="diesel" data-drive="sail" data-cabins="4" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/Lagoon42.jpg');">
+                    <!-- slika: assets/images/colni/boat-2.jpg -->
+                    <span class="small-badge">KATAMARAN</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 28</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>LAGOON</small><h3>Lagoon 42</h3></div><strong>€ 520.000</strong></div>
+                    <div class="spec-row"><span>12.8 m</span><span>2022</span><span>4 kabine</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Split, Hrvaška</span><a href="oglas.html?id=6">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Zodiac Medline 9" data-brand="Zodiac" data-type="gumenjak" data-location="hrvaska" data-price="89000" data-year="2021" data-length="9" data-condition="rabljeno" data-fuel="bencin" data-drive="outboard" data-cabins="1" data-seller="private">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/2022-zodiac-medline-9-power-9517490-20240823014053759-1_XLARGE.jpg');">
+                    <!-- slika: assets/images/colni/boat-3.jpg -->
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 12</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>ZODIAC</small><h3>Medline 9</h3></div><strong>€ 89.000</strong></div>
+                    <div class="spec-row"><span>9.0 m</span><span>2021</span><span>2 × 250 KM</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Zadar, Hrvaška</span><a href="oglas.html?id=7">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Bavaria C42" data-brand="Bavaria" data-type="jadrnica" data-location="slovenija" data-price="210000" data-year="2021" data-length="12.9" data-condition="rabljeno" data-fuel="diesel" data-drive="sail" data-cabins="3" data-seller="private">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/2020-bavaria-c42-sail-9627331-971485062-0-031220242102-1.jpg');">
+                    <!-- slika: assets/images/colni/boat-4.jpg -->
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 19</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>BAVARIA</small><h3>C42</h3></div><strong>€ 210.000</strong></div>
+                    <div class="spec-row"><span>12.9 m</span><span>2021</span><span>3 kabine</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Koper, Slovenija</span><a href="oglas.html?id=8">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Fairline Targa 45" data-brand="Fairline" data-type="jahta" data-location="italija" data-price="980000" data-year="2023" data-length="14.5" data-condition="rabljeno" data-fuel="diesel" data-drive="inboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/targa45.jpg');">
+                    <!-- slika: assets/images/colni/boat-5.jpg -->
+                    <span class="small-badge">PREMIUM</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 24</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>FAIRLINE</small><h3>Targa 45</h3></div><strong>€ 980.000</strong></div>
+                    <div class="spec-row"><span>14.5 m</span><span>2023</span><span>Diesel</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Trieste, Italija</span><a href="oglas.html?id=9">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Quicksilver Activ 805 Cruiser" data-brand="Quicksilver" data-type="motorni" data-location="slovenija" data-price="78500" data-year="2022" data-length="7.88" data-condition="rabljeno" data-fuel="bencin" data-drive="outboard" data-cabins="1" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/activ805cruiser.jpg');">
+                    <!-- slika: assets/images/colni/boat-6.jpg -->
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 14</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>QUICKSILVER</small><h3>Activ 805 Cruiser</h3></div><strong>€ 78.500</strong></div>
+                    <div class="spec-row"><span>7.88 m</span><span>2022</span><span>300 KM</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Piran, Slovenija</span><a href="oglas.html?id=10">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Sea Ray Sundancer 320" data-brand="Sea Ray" data-type="motorni" data-location="hrvaska" data-price="349000" data-year="2024" data-length="10.2" data-condition="novo" data-fuel="bencin" data-drive="outboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/searaySunDancer320.jpg');">
+                    <!-- slika: assets/images/colni/boat-7.jpg -->
+                    <span class="small-badge">NOVO</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 20</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>SEA RAY</small><h3>Sundancer 320</h3></div><strong>€ 349.000</strong></div>
+                    <div class="spec-row"><span>10.2 m</span><span>2024</span><span>2 × 300 KM</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Opatija, Hrvaška</span><a href="oglas.html?id=11">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+            <article class="catalog-card" data-top="0" data-name="Fjord 41 XL" data-brand="Fjord" data-type="motorni" data-location="hrvaska" data-price="735000" data-year="2023" data-length="13.27" data-condition="rabljeno" data-fuel="diesel" data-drive="inboard" data-cabins="2" data-seller="dealer">
+                <div class="listing-photo" style="background-image: url('assets/images/colni/fjord-41-xl-exterior-7.jpg');">
+                    <!-- slika: assets/images/colni/boat-8.jpg -->
+                    <span class="small-badge">PREVERJEN</span>
+                    <button class="listing-heart" type="button"><i class="fa-regular fa-heart"></i></button>
+                    <span class="photo-count"><i class="fa-regular fa-images"></i> 27</span>
+                </div>
+                <div class="listing-body">
+                    <div class="listing-name"><div><small>FJORD</small><h3>41 XL</h3></div><strong>€ 735.000</strong></div>
+                    <div class="spec-row"><span>13.27 m</span><span>2023</span><span>Diesel</span></div>
+                    <div class="card-bottom"><span><i class="fa-solid fa-location-dot"></i> Dubrovnik, Hrvaška</span><a href="oglas.html?id=12">Podrobnosti →</a></div>
+                </div>
+            </article>
+
+        </div>
+
+
+        <div class="map-view" id="mapView">
+            <div class="map-popup" id="mapPopup"></div>
+        </div>
+
+        <div class="empty-results" id="emptyResults">
+            <i class="fa-regular fa-compass"></i>
+            <h3>Nismo našli čolna s temi filtri.</h3>
+            <p>Poskusi razširiti cenovni razpon ali odstraniti kakšen filter.</p>
+        </div>
+
+        <div class="load-more-wrap">
+            <button class="load-more" type="button">Prikaži več oglasov</button>
+        </div>
+
+    </section>
+
+</main>
+
+
+<footer class="footer" id="contact">
+    <div class="footer-waves" aria-hidden="true">
+        <div class="wave wave-one"></div>
+        <div class="wave wave-two"></div>
+        <div class="wave wave-three"></div>
+    </div>
+
+    <div class="footer-top section">
+        <img src="assets/logo.svg" alt="AdriaBoats">
+
+        <div class="footer-message">
+            <strong>Pripravljen na novo avanturo?</strong>
+            <span>Oddaj oglas in svoj čoln predstavi tisočem navdušencev.</span>
+        </div>
+
+        <a class="post-ad footer-button" href="oddaj-oglas.html"><span>+</span> Oddaj oglas</a>
+    </div>
+
+
+    <div class="footer-main section">
+        <div class="footer-about">
+            <strong>AdriaBoats</strong>
+            <p>Čolni, navtika, marine, vodiči in informacije za vse, ki jih povezuje Jadran.</p>
+            <div class="footer-mini-contact">
+                <span>info@adriaboats.si</span>
+                <span>+386 40 123 456</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <strong>Čolni</strong>
+            <a href="colni.html?type=motorni">Motorni čolni</a>
+            <a href="colni.html?type=jadrnica">Jadrnice</a>
+            <a href="colni.html?type=jahta">Jahte</a>
+            <a href="colni.html?type=gumenjak">Gumenjaki</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>Navtika</strong>
+            <a href="navtika.html#marinas">Marine</a>
+            <a href="navtika.html#services">Servisi</a>
+            <a href="navtika.html#oprema">Oprema</a>
+            <a href="vodici.html">Vodiči</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>AdriaBoats</strong>
+            <a href="onas.html">O nas</a>
+            <a href="kontakt.html">Kontakt</a>
+            <a href="oddaj-oglas.html">Oddaj oglas</a>
+            <a href="racun.html">Moj račun</a>
+            <a href="primerjava.html">Primerjava plovil</a>
+            <a href="sporocila.html">Sporočila</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>Pomoč</strong>
+            <a href="novice.html">Novice</a>
+            <a href="pogoji.html">Pogoji uporabe</a>
+            <a href="zasebnost.html">Zasebnost</a>
+            <a href="piskotki.html">Piškotki</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom section">
+        <span>© 2026 AdriaBoats. Vse pravice pridržane.</span>
+
+        <div class="footer-links">
+            <a href="pogoji.html">Pogoji uporabe</a>
+            <a href="zasebnost.html">Zasebnost</a>
+            <a href="piskotki.html">Piškotki</a>
+            <a href="kontakt.html">Kontakt</a>
+        </div>
+
+        <div class="socials">
+            <a href="kontakt.html" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="kontakt.html" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="kontakt.html" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

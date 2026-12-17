@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="sl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kontakt | AdriaBoats</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/kontakt.css">
+    <link rel="stylesheet" href="css/complete.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="css/marketplace.css">
+
+    <script src="js/kontakt.js" defer></script>
+    <script src="js/fallback-data.js" defer></script>
+    <script src="js/api.js" defer></script>
+    <script src="js/complete.js" defer></script>
+    <script src="js/marketplace.js" defer></script>
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a class="brand" href="index.html">
+            <img src="assets/logo.svg" alt="AdriaBoats">
+        </a>
+
+        <nav class="main-nav">
+            <a href="index.html">Domov</a>
+            <a href="colni.html">Čolni</a>
+            <a href="navtika.html">Navtika</a>
+            <a href="novice.html">Novice</a>
+            <a href="onas.html">O nas</a>
+            <a class="active" href="kontakt.html">Kontakt</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="header-icon" type="button"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <button class="header-icon" type="button"><i class="fa-regular fa-heart"></i></button>
+            <a class="header-icon account-link" href="racun.html" aria-label="Moj račun"><i class="fa-regular fa-user"></i></a>
+
+            <a class="post-ad" href="oddaj-oglas.html">
+                <span>+</span> Oddaj oglas
+            </a>
+
+            <button class="menu-button" type="button">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+
+    </div>
+</header>
+
+
+<main class="contact-page">
+
+    <!-- uvod -->
+    <section class="contact-hero">
+        <div class="contact-glow glow-one"></div>
+        <div class="contact-glow glow-two"></div>
+
+        <div class="section contact-hero-inner">
+
+            <div class="contact-intro reveal">
+                <span class="contact-kicker">KONTAKT</span>
+                <h1>Piši nam.<br><em>Morje je blizu.</em></h1>
+
+                <p>
+                    Imaš vprašanje o oglasu, navtiki, sodelovanju ali samo ne veš,
+                    kje začeti? Izberi razlog in sporočilo bo šlo na pravo mesto.
+                </p>
+
+                <div class="quick-contact">
+                    <a href="mailto:info@adriaboats.si">
+                        <i class="fa-regular fa-envelope"></i>
+                        <div>
+                            <small>E-POŠTA</small>
+                            <strong>info@adriaboats.si</strong>
+                        </div>
+                    </a>
+
+                    <div class="quick-contact-divider"></div>
+
+                    <div class="quick-contact-item">
+                        <i class="fa-regular fa-clock"></i>
+                        <div>
+                            <small>ODGOVOR</small>
+                            <strong>Čim prej</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="contact-visual reveal">
+                <div class="visual-photo"></div>
+                <div class="visual-shade"></div>
+
+                <div class="visual-top">
+                    <span>ADRIABOATS / CONTACT DECK</span>
+                    <i class="fa-regular fa-compass"></i>
+                </div>
+
+                <div class="visual-center">
+                    <div class="radar-circle">
+                        <span></span>
+                        <i class="fa-solid fa-location-arrow"></i>
+                    </div>
+                </div>
+
+                <div class="visual-bottom">
+                    <div>
+                        <small>STATUS</small>
+                        <strong><span class="online-dot"></span> ONLINE</strong>
+                    </div>
+
+                    <div>
+                        <small>CHANNEL</small>
+                        <strong>ADRIA / 01</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- hitra izbira razloga -->
+    <section class="reason-section section reveal">
+        <div class="reason-head">
+            <div>
+                <span>KAJ POTREBUJEŠ?</span>
+                <h2>Usmeri sporočilo v enem kliku.</h2>
+            </div>
+
+            <p>Izberi možnost in obrazec spodaj se bo sam nastavil na pravo temo.</p>
+        </div>
+
+        <div class="reason-grid">
+
+            <button class="reason-card" type="button" data-topic="Nakup čolna">
+                <span class="reason-number">01</span>
+                <i class="fa-solid fa-sailboat"></i>
+                <h3>Kupujem čoln</h3>
+                <p>Pomoč pri oglasih, izbiri ali iskanju pravega plovila.</p>
+                <b>Izberi <i class="fa-solid fa-arrow-right"></i></b>
+            </button>
+
+            <button class="reason-card" type="button" data-topic="Prodaja čolna">
+                <span class="reason-number">02</span>
+                <i class="fa-solid fa-tag"></i>
+                <h3>Prodajam čoln</h3>
+                <p>Vprašanja o oddaji oglasa, predstavitvi ali objavi plovila.</p>
+                <b>Izberi <i class="fa-solid fa-arrow-right"></i></b>
+            </button>
+
+            <button class="reason-card" type="button" data-topic="Navtika in pomoč">
+                <span class="reason-number">03</span>
+                <i class="fa-regular fa-compass"></i>
+                <h3>Navtika in pomoč</h3>
+                <p>Marine, oprema, servis, plovba ali vsebina na portalu.</p>
+                <b>Izberi <i class="fa-solid fa-arrow-right"></i></b>
+            </button>
+
+            <button class="reason-card" type="button" data-topic="Sodelovanje">
+                <span class="reason-number">04</span>
+                <i class="fa-regular fa-handshake"></i>
+                <h3>Sodelovanje</h3>
+                <p>Za marine, servise, prodajalce, znamke in druge partnerje.</p>
+                <b>Izberi <i class="fa-solid fa-arrow-right"></i></b>
+            </button>
+
+        </div>
+    </section>
+
+
+    <!-- obrazec -->
+    <section class="contact-main section" id="sporocilo">
+
+        <div class="form-side reveal">
+            <div class="form-heading">
+                <span>POŠLJI SPOROČILO</span>
+                <h2>Povej nam, kaj imaš v mislih.</h2>
+                <p>Ni treba pisati uradno. Dovolj je, da jasno opišeš, kaj potrebuješ.</p>
+            </div>
+
+            <form class="contact-form" id="contactForm">
+
+                <div class="form-row">
+                    <label>
+                        <span>Ime in priimek</span>
+                        <input type="text" name="name" placeholder="Tvoje ime" required>
+                    </label>
+
+                    <label>
+                        <span>E-pošta</span>
+                        <input type="email" name="email" placeholder="ime@email.si" required>
+                    </label>
+                </div>
+
+                <div class="form-row">
+                    <label>
+                        <span>Telefon <small>neobvezno</small></span>
+                        <input type="tel" name="phone" placeholder="+386 ...">
+                    </label>
+
+                    <label>
+                        <span>Tema</span>
+                        <select name="topic" id="contactTopic">
+                            <option value="Splošno vprašanje">Splošno vprašanje</option>
+                            <option value="Nakup čolna">Nakup čolna</option>
+                            <option value="Prodaja čolna">Prodaja čolna</option>
+                            <option value="Navtika in pomoč">Navtika in pomoč</option>
+                            <option value="Sodelovanje">Sodelovanje</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label class="message-field">
+                    <span>Sporočilo</span>
+                    <textarea name="message" rows="7" placeholder="Napiši svoje vprašanje ..." required></textarea>
+                    <small class="char-count"><b id="charCount">0</b> / 800</small>
+                </label>
+
+                <label class="privacy-check">
+                    <input type="checkbox" required>
+                    <span>Strinjam se, da se podatki uporabijo samo za odgovor na moje sporočilo.</span>
+                </label>
+
+                <div class="form-bottom">
+                    <button type="submit" class="send-button">
+                        Pošlji sporočilo
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+
+                    <span class="form-note"><i class="fa-solid fa-lock"></i> Tvoji podatki ostanejo zasebni.</span>
+                </div>
+
+                <div class="form-success" id="formSuccess">
+                    <i class="fa-regular fa-circle-check"></i>
+                    <div>
+                        <strong>Sporočilo je pripravljeno.</strong>
+                        <span>Demo obrazec je uspešno preveril vnos.</span>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+
+
+        <aside class="contact-side reveal">
+
+            <div class="side-label">DRUGI NAČINI</div>
+
+            <div class="contact-card featured-contact">
+                <div class="contact-card-icon"><i class="fa-regular fa-envelope"></i></div>
+                <div>
+                    <small>SPLOŠNA VPRAŠANJA</small>
+                    <h3>info@adriaboats.si</h3>
+                    <p>Za vprašanja o strani, čolnih in splošnih informacijah.</p>
+                </div>
+                <i class="fa-solid fa-arrow-up-right-from-square card-arrow"></i>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-card-icon"><i class="fa-solid fa-anchor"></i></div>
+                <div>
+                    <small>PRODAJALCI IN PARTNERJI</small>
+                    <h3>partner@adriaboats.si</h3>
+                    <p>Za ponudnike plovil, marine, servise in sodelovanja.</p>
+                </div>
+            </div>
+
+            <div class="contact-card">
+                <div class="contact-card-icon"><i class="fa-solid fa-life-ring"></i></div>
+                <div>
+                    <small>POMOČ PRI PORTALU</small>
+                    <h3>support@adriaboats.si</h3>
+                    <p>Če nekaj na strani ne dela ali potrebuješ tehnično pomoč.</p>
+                </div>
+            </div>
+
+            <div class="sea-note">
+                <i class="fa-solid fa-water"></i>
+                <p>
+                    <strong>Majhen nasvet:</strong>
+                    Če pišeš glede oglasa, dodaj ime čolna ali številko oglasa.
+                </p>
+            </div>
+
+        </aside>
+
+    </section>
+
+
+    <!-- pot sporočila -->
+    <section class="message-route">
+        <div class="section route-inner reveal">
+
+            <div class="route-title">
+                <span>KAJ SE ZGODI POTEM?</span>
+                <h2>Tvoje sporočilo ne izgine v morju.</h2>
+            </div>
+
+            <div class="route-steps">
+                <div class="route-step">
+                    <b>1</b>
+                    <div>
+                        <strong>Pošlješ</strong>
+                        <span>izbereš temo in napišeš vprašanje</span>
+                    </div>
+                </div>
+
+                <div class="route-line"><span></span></div>
+
+                <div class="route-step">
+                    <b>2</b>
+                    <div>
+                        <strong>Usmerimo</strong>
+                        <span>sporočilo gre na pravo področje</span>
+                    </div>
+                </div>
+
+                <div class="route-line"><span></span></div>
+
+                <div class="route-step">
+                    <b>3</b>
+                    <div>
+                        <strong>Odgovorimo</strong>
+                        <span>jasno in brez nepotrebnega kompliciranja</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- faq -->
+    <section class="contact-faq section">
+
+        <div class="faq-intro reveal">
+            <span>HITRI ODGOVORI</span>
+            <h2>Mogoče ti sploh ni treba čakati na odgovor.</h2>
+            <p>Najpogostejše stvari smo zbrali tukaj.</p>
+        </div>
+
+        <div class="faq-list reveal">
+
+            <article class="faq-item open">
+                <button type="button">
+                    <span>Kako oddam oglas za čoln?</span>
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Odpri stran Čolni in izberi možnost za oddajo oglasa. Kasneje lahko dodaš podatke, ceno in fotografije plovila.</p>
+                </div>
+            </article>
+
+            <article class="faq-item">
+                <button type="button">
+                    <span>Ali lahko kontaktiram prodajalca neposredno?</span>
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Na posameznem oglasu je lahko prikazan kontakt prodajalca oziroma obrazec za povpraševanje.</p>
+                </div>
+            </article>
+
+            <article class="faq-item">
+                <button type="button">
+                    <span>Ali je AdriaBoats samo za Slovenijo?</span>
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>Portal je zasnovan širše za jadranski prostor, zato lahko vključuje plovila, marine in vsebine iz več držav.</p>
+                </div>
+            </article>
+
+            <article class="faq-item">
+                <button type="button">
+                    <span>Kam pišem za sodelovanje?</span>
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+                <div class="faq-answer">
+                    <p>V obrazcu izberi temo Sodelovanje ali uporabi kontakt za partnerje na tej strani.</p>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+
+    <!-- zaključek -->
+    <section class="contact-cta section reveal">
+        <div class="cta-watermark">AB</div>
+
+        <div class="contact-cta-copy">
+            <span>ŠE VEDNO RAZISKUJEŠ?</span>
+            <h2>Mogoče odgovor že čaka med čolni ali v navtičnem centru.</h2>
+        </div>
+
+        <div class="contact-cta-buttons">
+            <a href="colni.html">Poglej čolne <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="navtika.html">Odpri navtiko</a>
+        </div>
+    </section>
+
+</main>
+
+
+<footer class="footer">
+    <div class="footer-waves" aria-hidden="true">
+        <div class="wave wave-one"></div>
+        <div class="wave wave-two"></div>
+        <div class="wave wave-three"></div>
+    </div>
+
+    <div class="footer-top section">
+        <img src="assets/logo.svg" alt="AdriaBoats">
+
+        <div class="footer-message">
+            <strong>Pripravljen na novo avanturo?</strong>
+            <span>Odkrij čolne, opremo in navtične vsebine na enem mestu.</span>
+        </div>
+
+        <a class="post-ad footer-button" href="oddaj-oglas.html"><span>+</span> Oddaj oglas</a>
+    </div>
+
+
+    <div class="footer-main section">
+        <div class="footer-about">
+            <strong>AdriaBoats</strong>
+            <p>Čolni, navtika, marine, vodiči in informacije za vse, ki jih povezuje Jadran.</p>
+            <div class="footer-mini-contact">
+                <span>info@adriaboats.si</span>
+                <span>+386 40 123 456</span>
+            </div>
+        </div>
+
+        <div class="footer-column">
+            <strong>Čolni</strong>
+            <a href="colni.html?type=motorni">Motorni čolni</a>
+            <a href="colni.html?type=jadrnica">Jadrnice</a>
+            <a href="colni.html?type=jahta">Jahte</a>
+            <a href="colni.html?type=gumenjak">Gumenjaki</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>Navtika</strong>
+            <a href="navtika.html#marinas">Marine</a>
+            <a href="navtika.html#services">Servisi</a>
+            <a href="navtika.html#oprema">Oprema</a>
+            <a href="vodici.html">Vodiči</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>AdriaBoats</strong>
+            <a href="onas.html">O nas</a>
+            <a href="kontakt.html">Kontakt</a>
+            <a href="oddaj-oglas.html">Oddaj oglas</a>
+            <a href="racun.html">Moj račun</a>
+            <a href="primerjava.html">Primerjava plovil</a>
+            <a href="sporocila.html">Sporočila</a>
+        </div>
+
+        <div class="footer-column">
+            <strong>Pomoč</strong>
+            <a href="novice.html">Novice</a>
+            <a href="pogoji.html">Pogoji uporabe</a>
+            <a href="zasebnost.html">Zasebnost</a>
+            <a href="piskotki.html">Piškotki</a>
+        </div>
+    </div>
+
+    <div class="footer-bottom section">
+        <span>© 2026 AdriaBoats. Vse pravice pridržane.</span>
+
+        <div class="footer-links">
+            <a href="pogoji.html">Pogoji uporabe</a>
+            <a href="zasebnost.html">Zasebnost</a>
+            <a href="piskotki.html">Piškotki</a>
+            <a href="kontakt.html">Kontakt</a>
+        </div>
+
+        <div class="socials">
+            <a href="kontakt.html" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="kontakt.html" aria-label="Facebook"><i class="fa-brands fa-facebook"></i></a>
+            <a href="kontakt.html" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
