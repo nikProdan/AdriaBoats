@@ -1,1 +1,0 @@
-# Standardna knjiznica Python 3.8+ (brez zunanjih odvisnosti)
