@@ -1,5 +1,5 @@
 (function () {
-    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5500' : '';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
 
     function localData() {
         return window.ADRIABOATS_DATA || { boats: [], news: [], nautics_guides: [], marinas: [], services: [] };
