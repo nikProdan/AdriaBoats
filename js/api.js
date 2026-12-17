@@ -1,5 +1,278 @@
 (function () {
-    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5000' : '';
+    const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5500' : '';
+
+    function localData() {
+        return window.ADRIABOATS_DATA || { boats: [], news: [], nautics_guides: [], marinas: [], services: [] };
+    }
+
+    function readLocal(key, fallback) {
+        try {
+            const value = JSON.parse(localStorage.getItem(key) || 'null');
+            return value === null ? fallback : value;
+        } catch (_) {
+            return fallback;
+        }
+    }
+
+    function writeLocal(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {}
+    }
+
+    function allLocalBoats() {
+        const base = (localData().boats || []).map(b => Object.assign({}, b));
+        const added = readLocal('ab_local_boats', []);
+        return base.concat(Array.isArray(added) ? added : []);
+    }
+
+    function bodyObject(body) {
+        if (!body) return {};
+        if (body instanceof FormData) {
+            const out = {};
+            body.forEach((value, key) => {
+                if (typeof File !== 'undefined' && value instanceof File) return;
+                out[key] = value;
+            });
+            return out;
+        }
+        if (typeof body === 'string') {
+            try { return JSON.parse(body); } catch (_) { return {}; }
+        }
+        return body;
+    }
+
+    function localBoatList(params) {
+        let boats = allLocalBoats();
+        const lower = v => String(v || '').toLowerCase();
+        const num = v => Number(v || 0);
+
+        const q = lower(params.get('q')).trim();
+        if (q) boats = boats.filter(b => lower([b.name,b.brand,b.location_city,b.spec_summary,b.description].join(' ')).includes(q));
+        if (params.get('type')) boats = boats.filter(b => lower(b.type) === lower(params.get('type')));
+        if (params.get('brand')) boats = boats.filter(b => lower(b.brand) === lower(params.get('brand')));
+        if (params.get('location')) boats = boats.filter(b => lower(b.location_country) === lower(params.get('location')) || lower(b.location_city).includes(lower(params.get('location'))));
+        if (params.get('condition')) boats = boats.filter(b => lower(b.condition) === lower(params.get('condition')));
+        if (params.get('fuel')) boats = boats.filter(b => lower(b.fuel) === lower(params.get('fuel')));
+        if (params.get('drive')) boats = boats.filter(b => lower(b.drive) === lower(params.get('drive')));
+        if (params.get('seller')) boats = boats.filter(b => lower(b.seller_type) === lower(params.get('seller')));
+        if (params.get('seller_name')) boats = boats.filter(b => lower(b.seller_name) === lower(params.get('seller_name')));
+        if (params.get('cabins')) boats = boats.filter(b => num(b.cabins) >= num(params.get('cabins')));
+        if (params.get('price_min')) boats = boats.filter(b => num(b.price) >= num(params.get('price_min')));
+        if (params.get('price_max')) boats = boats.filter(b => num(b.price) <= num(params.get('price_max')));
+        if (params.get('year_min')) boats = boats.filter(b => num(b.year) >= num(params.get('year_min')));
+        if (params.get('year_max')) boats = boats.filter(b => num(b.year) <= num(params.get('year_max')));
+        if (params.get('length_min')) boats = boats.filter(b => num(b.length) >= num(params.get('length_min')));
+        if (params.get('length_max')) boats = boats.filter(b => num(b.length) <= num(params.get('length_max')));
+        if (params.get('is_top') === '1') boats = boats.filter(b => Number(b.is_top) === 1);
+        if (params.get('newer_only') === '1') boats = boats.filter(b => num(b.year) >= 2022);
+
+        const sort = params.get('sort') || 'newest';
+        if (sort === 'price-low') boats.sort((a,b) => num(a.price)-num(b.price));
+        else if (sort === 'price-high') boats.sort((a,b) => num(b.price)-num(a.price));
+        else if (sort === 'year') boats.sort((a,b) => num(b.year)-num(a.year));
+        else if (sort === 'length') boats.sort((a,b) => num(b.length)-num(a.length));
+        else boats.sort((a,b) => Number(b.id)-Number(a.id));
+        return boats;
+    }
+
+    async function localApiRequest(path, options = {}) {
+        const url = new URL(path, 'http://adriaboats.local');
+        const pathname = url.pathname;
+        const method = String(options.method || 'GET').toUpperCase();
+        const data = localData();
+        const payload = bodyObject(options.body);
+
+        if (pathname === '/api/health') return { status:'ok', service:'AdriaBoats local mode', offline:true };
+
+        if (pathname === '/api/stats' && method === 'GET') {
+            const boats = allLocalBoats();
+            const sellers = new Set(boats.map(b=>b.seller_name).filter(Boolean));
+            const verified = new Set(boats.filter(b=>Number(b.seller_verified)===1).map(b=>b.seller_name).filter(Boolean));
+            return {
+                total_boats:boats.length,
+                top_boats:boats.filter(b=>Number(b.is_top)===1).length,
+                total_news:(data.news||[]).length,
+                total_inquiries:readLocal('ab_local_inquiries',[]).length,
+                price_drops:boats.filter(b=>Number(b.old_price)>Number(b.price)).length,
+                total_sellers:sellers.size, verified_sellers:verified.size,
+                new_this_week:boats.filter(b=>String(b.status||'').includes('NOV')).length, offline:true
+            };
+        }
+
+        if (pathname === '/api/boats' && method === 'GET') {
+            const boats = localBoatList(url.searchParams);
+            return { count:boats.length, boats, offline:true };
+        }
+
+        if (/^\/api\/boats\/\d+$/.test(pathname) && method === 'GET') {
+            const id = Number(pathname.split('/').pop());
+            const boat = allLocalBoats().find(b => Number(b.id) === id);
+            if (!boat) throw new Error('Oglas ni bil najden.');
+            return boat;
+        }
+
+        if (pathname === '/api/boats' && method === 'POST') {
+            const existing = allLocalBoats();
+            const localAdded = readLocal('ab_local_boats', []);
+            const nextId = existing.reduce((m,b)=>Math.max(m,Number(b.id)||0),0) + 1;
+            const user = readLocal('ab_local_user', null);
+            const boat = {
+                id:nextId,
+                name:payload.name || 'Novo plovilo',
+                brand:payload.brand || 'AdriaBoats',
+                type:payload.type || 'motorni',
+                location_country:payload.location_country || 'slovenija',
+                location_city:payload.location_city || 'Slovenija',
+                price:Number(payload.price)||0,
+                year:Number(payload.year)||2026,
+                length:Number(payload.length)||0,
+                condition:payload.condition || 'rabljeno',
+                fuel:payload.fuel || '', drive:payload.drive || '', cabins:Number(payload.cabins)||0,
+                seller_type:payload.seller_type || 'private',
+                is_top:Number(payload.is_top)||0,
+                badge:Number(payload.is_top) ? 'TOP' : 'NOVO',
+                spec_summary:(payload.length||'—')+' m · '+(payload.year||2026),
+                photo_count:1,
+                image_url:'assets/images/colni/BeneteauFlyer.jpg',
+                description:payload.description || 'Oglas, dodan v lokalnem načinu.',
+                contact_email:payload.contact_email || (user && user.email) || 'info@adriaboats.si',
+                contact_phone:payload.contact_phone || '', user_id:user ? user.id : null,
+                created_at:new Date().toISOString(), status:'NOV OGLAS', old_price:null,
+                seller_name:(user && user.name) || 'Zasebni prodajalec', seller_verified:0, seller_rating:0, seller_since:2026,
+                engine_power:payload.engine_power || '', beam:Number(payload.beam)||0, berths:Number(payload.berths)||0, views:0,
+                lat:45.5481, lng:13.7302, gallery_urls:['assets/images/colni/BeneteauFlyer.jpg'], equipment:[]
+            };
+            localAdded.push(boat);
+            writeLocal('ab_local_boats', localAdded);
+            return { boat, offline:true };
+        }
+
+        if (pathname === '/api/sellers' && method === 'GET') {
+            const items = data.sellers || [];
+            return { count:items.length, sellers:items, offline:true };
+        }
+
+        if (pathname === '/api/saved-searches' && method === 'GET') {
+            const items = readLocal('ab_saved_searches', []);
+            return { count:items.length, searches:items, offline:true };
+        }
+        if (pathname === '/api/saved-searches' && method === 'POST') {
+            const items = readLocal('ab_saved_searches', []);
+            const item = { id:Date.now(), name:payload.name || 'Shranjeno iskanje', query:payload.query || '', created_at:new Date().toISOString() };
+            items.unshift(item); writeLocal('ab_saved_searches', items);
+            return { search:item, offline:true };
+        }
+        if (/^\/api\/saved-searches\/\d+$/.test(pathname) && method === 'DELETE') {
+            const id = Number(pathname.split('/').pop());
+            const items = readLocal('ab_saved_searches', []).filter(x=>Number(x.id)!==id);
+            writeLocal('ab_saved_searches', items);
+            return { deleted:true, id, offline:true };
+        }
+
+        if (pathname === '/api/messages' && method === 'GET') {
+            const items = readLocal('ab_messages', []);
+            return { count:items.length, messages:items, offline:true };
+        }
+        if (pathname === '/api/messages' && method === 'POST') {
+            const items = readLocal('ab_messages', []);
+            const boat = allLocalBoats().find(b=>Number(b.id)===Number(payload.boat_id));
+            const now = new Date().toISOString();
+            items.unshift({ id:Date.now(), boat_id:Number(payload.boat_id)||null, boat_name:boat?boat.name:'Splošno', boat_image:boat?boat.image_url:'', sender:'seller', text:'Hvala za sporočilo. Oglas je še aktualen. Za ogled se lahko dogovorimo po telefonu ali e-pošti.', created_at:now });
+            items.unshift({ id:Date.now()+1, boat_id:Number(payload.boat_id)||null, boat_name:boat?boat.name:'Splošno', boat_image:boat?boat.image_url:'', sender:'user', text:payload.text || '', created_at:now });
+            writeLocal('ab_messages', items);
+            return { ok:true, offline:true };
+        }
+
+        if (pathname === '/api/news' && method === 'GET') return { count:(data.news||[]).length, news:data.news||[], offline:true };
+        if (/^\/api\/news\/\d+$/.test(pathname) && method === 'GET') {
+            const id = Number(pathname.split('/').pop());
+            const item = (data.news||[]).find(n=>Number(n.id)===id);
+            if (!item) throw new Error('Novica ni bila najdena.');
+            return item;
+        }
+
+        if (pathname === '/api/nautics/guides' && method === 'GET') {
+            let items = (data.nautics_guides||[]).slice();
+            const area = String(url.searchParams.get('area')||'').toLowerCase();
+            const q = String(url.searchParams.get('q')||'').toLowerCase();
+            if (area) items = items.filter(g=>String(g.area).toLowerCase()===area);
+            if (q) items = items.filter(g=>String([g.title,g.excerpt,g.keywords,g.content].join(' ')).toLowerCase().includes(q));
+            return { count:items.length, guides:items, offline:true };
+        }
+        if (pathname === '/api/nautics/marinas' && method === 'GET') return { count:(data.marinas||[]).length, marinas:data.marinas||[], offline:true };
+        if (pathname === '/api/nautics/services' && method === 'GET') return { count:(data.services||[]).length, services:data.services||[], offline:true };
+
+        if (pathname === '/api/nautics/plan-route' && method === 'POST') {
+            const start = payload.start || 'Koper';
+            const paceMap = { relaxed:'Umirjen tempo', balanced:'Uravnotežen tempo', active:'Aktivnejša plovba' };
+            const routeMap = {
+                Koper:'Koper → Piran → Umag → Novigrad', Piran:'Piran → Savudrija → Umag → Novigrad', Umag:'Umag → Novigrad → Poreč → Rovinj',
+                Pula:'Pula → Brioni → Rovinj → Lim', Rijeka:'Rijeka → Krk → Punat → Cres', Zadar:'Zadar → Ugljan → Dugi otok → Kornati', Split:'Split → Šolta → Brač → Hvar'
+            };
+            const durationMap = { day:'1 dan', weekend:'2–3 dni', tour:'4–7 dni' };
+            return { start, duration:durationMap[payload.style]||'2–3 dni', pace_text:paceMap[payload.pace]||paceMap.balanced, itinerary:routeMap[start]||routeMap.Koper, offline:true };
+        }
+
+        if (pathname === '/api/inquiries' && method === 'POST') {
+            const list = readLocal('ab_local_inquiries', []);
+            list.push(Object.assign({ id:Date.now(), created_at:new Date().toISOString() }, payload));
+            writeLocal('ab_local_inquiries', list);
+            if (payload.boat_id) {
+                const boat = allLocalBoats().find(b=>Number(b.id)===Number(payload.boat_id));
+                const msgs = readLocal('ab_messages', []);
+                const now = new Date().toISOString();
+                msgs.unshift({ id:Date.now()+2, boat_id:Number(payload.boat_id), boat_name:boat?boat.name:'Plovilo', boat_image:boat?boat.image_url:'', sender:'seller', text:'Hvala za povpraševanje. Prodajalec je prejel tvoje podatke in se bo oglasil v najkrajšem možnem času.', created_at:now });
+                msgs.unshift({ id:Date.now()+1, boat_id:Number(payload.boat_id), boat_name:boat?boat.name:'Plovilo', boat_image:boat?boat.image_url:'', sender:'user', text:payload.message || '', created_at:now });
+                writeLocal('ab_messages', msgs);
+            }
+            return { ok:true, id:list[list.length-1].id, offline:true };
+        }
+
+        if (pathname === '/api/favorites' && method === 'GET') {
+            const ids = readLocal('ab_favs', []).map(Number);
+            return { ids, boats:allLocalBoats().filter(b=>ids.includes(Number(b.id))), offline:true };
+        }
+        if (pathname === '/api/favorites/toggle' && method === 'POST') {
+            const id = Number(payload.boat_id);
+            let ids = readLocal('ab_favs', []).map(Number);
+            const favorited = !ids.includes(id);
+            ids = favorited ? ids.concat(id) : ids.filter(x=>x!==id);
+            writeLocal('ab_favs', ids);
+            return { favorited, boat_id:id, ids, offline:true };
+        }
+
+        if (pathname === '/api/auth/me' && method === 'GET') {
+            const user = readLocal('ab_local_user', null);
+            return { authenticated:!!user, user, offline:true };
+        }
+        if (pathname === '/api/auth/logout' && (method === 'POST' || method === 'GET')) {
+            writeLocal('ab_local_user', null);
+            return { authenticated:false, offline:true };
+        }
+        if (pathname === '/api/auth/register' && method === 'POST') {
+            if (!payload.name || !payload.email || !payload.password) throw new Error('Izpolni vsa obvezna polja.');
+            const user = { id:Date.now(), name:payload.name, email:payload.email, role:payload.role||'user', created_at:new Date().toISOString() };
+            writeLocal('ab_local_user', user);
+            writeLocal('ab_local_login', { email:payload.email, password:payload.password });
+            return { authenticated:true, user, offline:true };
+        }
+        if (pathname === '/api/auth/login' && method === 'POST') {
+            const saved = readLocal('ab_local_login', null);
+            if (!saved) {
+                const user = { id:9001, name:'Lokalni uporabnik', email:payload.email, role:'user', created_at:new Date().toISOString() };
+                writeLocal('ab_local_user', user);
+                writeLocal('ab_local_login', { email:payload.email, password:payload.password });
+                return { authenticated:true, user, offline:true };
+            }
+            if (saved.email !== payload.email || saved.password !== payload.password) throw new Error('Napačen e-poštni naslov ali geslo.');
+            const user = readLocal('ab_local_user', null) || { id:9001, name:'Lokalni uporabnik', email:payload.email, role:'user' };
+            writeLocal('ab_local_user', user);
+            return { authenticated:true, user, offline:true };
+        }
+
+        const noRoute = new Error('NO_LOCAL_ROUTE');
+        noRoute.code = 'NO_LOCAL_ROUTE';
+        throw noRoute;
+    }
 
     async function apiRequest(path, options = {}) {
         const opts = Object.assign({ credentials: 'include' }, options);
@@ -7,12 +280,29 @@
             opts.headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
             opts.body = JSON.stringify(opts.body);
         }
-        const res = await fetch(API_BASE + path, opts);
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-            throw new Error(data.error || 'Napaka pri komunikaciji s strežnikom.');
+
+        try {
+            const res = await fetch(API_BASE + path, opts);
+            const type = res.headers.get('content-type') || '';
+            const data = type.includes('application/json') ? await res.json().catch(() => ({})) : {};
+
+            if (!res.ok) {
+                // Live Server / drugi statični strežniki vrnejo 404/405 za /api.
+                // V tem primeru stran tiho preklopi na lokalne podatke.
+                if (!type.includes('application/json') || res.status === 404 || res.status === 405) {
+                    return await localApiRequest(path, options);
+                }
+                throw new Error(data.error || 'Napaka pri komunikaciji s strežnikom.');
+            }
+            return data;
+        } catch (networkError) {
+            try {
+                return await localApiRequest(path, options);
+            } catch (localError) {
+                if (localError && localError.code !== 'NO_LOCAL_ROUTE') throw localError;
+                throw networkError;
+            }
         }
-        return data;
     }
 
     function formatPrice(val) {
@@ -303,10 +593,13 @@
                         <div class="ab-detail-contact-bar">
                             <span><i class="fa-regular fa-envelope"></i> ${boat.contact_email || 'info@adriaboats.si'}</span>
                             ${boat.contact_phone ? `<span><i class="fa-solid fa-phone"></i> ${boat.contact_phone}</span>` : ''}
-                            <button type="button" class="ab-btn-outline" id="abDetailFavBtn">
-                                <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
-                                ${isFav ? 'Shranjeno' : 'Shrani med priljubljene'}
-                            </button>
+                            <div class="ab-detail-actions">
+                                <button type="button" class="ab-btn-outline" id="abDetailFavBtn">
+                                    <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                                    ${isFav ? 'Shranjeno' : 'Shrani'}
+                                </button>
+                                <a href="oglas.html?id=${boat.id}" class="ab-btn-primary">Odpri cel oglas</a>
+                            </div>
                         </div>
 
                         <form id="abBoatInquiryForm" class="ab-inquiry-box">
@@ -601,12 +894,18 @@
             headerIcons[1].title = 'Priljubljeni čolni';
             headerIcons[1].addEventListener('click', openFavoritesModal);
         }
-        if (headerIcons[2]) {
+        if (headerIcons[2] && headerIcons[2].tagName === 'BUTTON') {
             headerIcons[2].title = 'Uporabniški račun';
             headerIcons[2].addEventListener('click', openAccountModal);
         }
 
         document.querySelectorAll('.post-ad').forEach(btn => {
+            const href = btn.getAttribute('href') || '#';
+
+            // Stari gumbi z # še vedno odprejo modal.
+            // Novi gumbi vodijo na celotno stran za oddajo oglasa.
+            if (href !== '#') return;
+
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
                 openPostAdModal();

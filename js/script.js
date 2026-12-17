@@ -147,7 +147,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     function typeLabel(t) {
-        const map = { motorni: 'Motorni čoln', jadrnica: 'Jadrnica', jahta: 'Motorna jahta', gumenjak: 'Gumenjak', katamaran: 'Katamaran' };
+        const map = { motorni: 'Motorni čoln', jadrnica: 'Jadrnica', jahta: 'Motorna jahta', gumenjak: 'Gumenjak', katamaran: 'Katamaran', jetski: 'Jet ski' };
         return map[t] || t;
     }
 
@@ -155,27 +155,44 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!window.AdriaBoatsAPI) return;
         try {
             const data = await window.AdriaBoatsAPI.request('/api/boats?sort=newest');
-            const boats = (data.boats || []).slice(0, 8);
+            const boats = (data.boats || []).slice(0, 12);
             if (!boats.length) return;
 
             const favs = window.AdriaBoatsAPI.getFavoriteIds();
             boatTrack.innerHTML = boats.map(b => {
                 const isFav = favs.has(b.id);
-                const tagHtml = b.is_top
-                    ? '<span class="boat-tag dark">TOP</span>'
-                    : (b.condition === 'novo' ? '<span class="boat-tag">Nov</span>' : '');
+                const label = String(b.status || b.badge || '').toLowerCase();
+                let tagHtml = '';
+                if (b.is_top) tagHtml = '<span class="boat-tag dark">TOP</span>';
+                else if (label.includes('zniž') || Number(b.old_price) > Number(b.price)) tagHtml = '<span class="boat-tag drop">CENA ZNIŽANA</span>';
+                else if (label.includes('rezerv')) tagHtml = '<span class="boat-tag reserved">REZERVIRANO</span>';
+                else if (b.condition === 'novo' || label.includes('nov')) tagHtml = '<span class="boat-tag">NOV OGLAS</span>';
+                else if (Number(b.seller_verified) === 1) tagHtml = '<span class="boat-tag verified">PREVERJEN</span>';
+
+                const priceHtml = Number(b.old_price) > Number(b.price)
+                    ? `<span class="price home-price-drop"><del>${window.AdriaBoatsAPI.formatPrice(b.old_price)}</del>${window.AdriaBoatsAPI.formatPrice(b.price)}</span>`
+                    : `<span class="price">${window.AdriaBoatsAPI.formatPrice(b.price)}</span>`;
+
+                const inCompare = window.AdriaboatsMarket && window.AdriaboatsMarket.getCompareIds().includes(Number(b.id));
                 return `
                     <article class="boat-card" data-boat-id="${b.id}" style="cursor:pointer;">
                         <div class="boat-photo">
                             <div class="boat-image" style="background-image: url('${b.image_url}');"></div>
                             ${tagHtml}
-                            <span class="price">${window.AdriaBoatsAPI.formatPrice(b.price)}</span>
+                            ${priceHtml}
+                            <button class="quick-preview-button home-quick-preview" type="button" data-quick-preview="${b.id}" aria-label="Hiter pregled plovila">
+                                <i class="fa-solid fa-eye"></i> Hiter pregled
+                            </button>
                             <button class="favorite ${isFav ? 'active' : ''}" type="button" aria-label="Priljubljen">
                                 <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
                             </button>
+                            <button class="home-compare ${inCompare ? 'active' : ''}" type="button" data-home-compare="${b.id}" aria-label="Primerjaj">
+                                <i class="fa-solid fa-code-compare"></i>
+                            </button>
                         </div>
                         <div class="boat-info">
-                            <h3>${b.brand} ${b.name}</h3>
+                            <small class="home-seller-line">${b.seller_name || b.brand}${Number(b.seller_verified) === 1 ? ' <i class="fa-solid fa-circle-check"></i>' : ''}</small>
+                            <h3>${b.name}</h3>
                             <p>${b.length} m <span></span> ${b.year} <span></span> ${typeLabel(b.type)}</p>
                             <small><i class="fa-solid fa-location-dot"></i> ${b.location_city}</small>
                         </div>
@@ -189,12 +206,41 @@ document.addEventListener('DOMContentLoaded', function () {
 
             boatCards.forEach(card => {
                 const id = card.dataset.boatId;
+                const boatImage = card.querySelector('.boat-image');
+                if (boatImage) {
+                    boatImage.style.cursor = 'zoom-in';
+                    boatImage.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (window.AdriaBoatsAPI) window.AdriaBoatsAPI.openBoatDetailModal(id);
+                    });
+                }
                 card.querySelector('.favorite').addEventListener('click', function (e) {
                     e.stopPropagation();
-                    window.AdriaBoatsAPI.toggleFavorite(id);
+                    window.AdriaBoatsAPI.toggleFavorite(id).then(function () {
+                        document.dispatchEvent(new CustomEvent('adriaboats:favorites-updated'));
+                    });
                 });
+
+                const compareButton = card.querySelector('[data-home-compare]');
+                if (compareButton) {
+                    compareButton.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (!window.AdriaboatsMarket) return;
+                        const ids = window.AdriaboatsMarket.toggleCompare(id);
+                        compareButton.classList.toggle('active', ids.includes(Number(id)));
+                    });
+                }
+
+                const quickPreview = card.querySelector('[data-quick-preview]');
+                if (quickPreview) {
+                    quickPreview.addEventListener('click', function (e) {
+                        e.stopPropagation();
+                        if (window.AdriaBoatsAPI) window.AdriaBoatsAPI.openBoatDetailModal(id);
+                    });
+                }
+
                 card.addEventListener('click', function () {
-                    window.AdriaBoatsAPI.openBoatDetailModal(id);
+                    window.location.href = 'oglas.html?id=' + id;
                 });
             });
         } catch (err) {
@@ -284,7 +330,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <small>${n.date_label}</small>
                         <h3>${n.title}</h3>
                         <p>${n.excerpt}</p>
-                        <a href="#" data-read-news="${n.id}">Preberi več →</a>
+                        <a href="novica.html?id=${n.id}" data-read-news="${n.id}">Preberi več →</a>
                     </div>
                 </article>
             `).join('');
@@ -296,14 +342,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 const card = newsTrack.querySelector(`[data-news-id="${item.id}"]`);
                 if (card) {
                     card.addEventListener('click', function (e) {
-                        e.preventDefault();
-                        window.AdriaBoatsAPI.openArticleModal(
-                            'NOVICE IN NASVETI',
-                            item.title,
-                            item.date_label,
-                            item.image_url,
-                            `<p>${item.content}</p>`
-                        );
+                        const link = e.target.closest('a');
+                        if (link) return;
+                        window.location.href = 'novica.html?id=' + item.id;
                     });
                 }
             });
@@ -311,6 +352,15 @@ document.addEventListener('DOMContentLoaded', function () {
             makeNewsDots();
         }
     }
+
+    // Statične kartice so tudi klikljive, če backend trenutno ni zagnan.
+    document.querySelectorAll('.boat-card[data-boat-id]').forEach(function (card) {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function (event) {
+            if (event.target.closest('.favorite')) return;
+            window.location.href = 'oglas.html?id=' + card.dataset.boatId;
+        });
+    });
 
     makeNewsDots();
     loadFeaturedBoats();

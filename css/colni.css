@@ -382,6 +382,36 @@
     background-position: center;
 }
 
+.quick-preview-button {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    z-index: 6;
+    transform: translate(-50%, 8px);
+    border: 1px solid rgba(255, 255, 255, .82);
+    border-radius: 999px;
+    background: rgba(5, 39, 61, .88);
+    color: #fff;
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 9px;
+    font-weight: 850;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity .18s ease, transform .18s ease, background .18s ease;
+    backdrop-filter: blur(7px);
+}
+
+.listing-photo:hover .quick-preview-button,
+.quick-preview-button:focus-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.quick-preview-button:hover {
+    background: #0a91c6;
+}
+
 .premium-badge,
 .small-badge {
     position: absolute;
