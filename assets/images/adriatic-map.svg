@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dff4fa"/>
+      <stop offset="1" stop-color="#b9e3ef"/>
+    </linearGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".08"/></filter>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sea)"/>
+  <g stroke="#b4d2dc" stroke-width="1" opacity=".55">
+    <path d="M0 160H1200M0 320H1200M0 480H1200M0 640H1200"/>
+    <path d="M200 0V800M400 0V800M600 0V800M800 0V800M1000 0V800"/>
+  </g>
+  <g fill="#f4f1e8" stroke="#cfd9d8" stroke-width="3" filter="url(#shadow)">
+    <polygon points="0,0 310,0 300,90 340,180 330,270 370,350 350,430 405,520 390,610 440,710 430,800 0,800"/>
+    <polygon points="1200,0 620,0 650,75 620,140 665,210 635,285 690,355 660,420 715,480 685,545 755,610 735,675 820,740 840,800 1200,800"/>
+    <polygon points="720,250 754,280 735,318 704,292"/>
+    <polygon points="742,350 786,382 760,422 722,392"/>
+    <polygon points="770,470 812,506 787,548 746,515"/>
+    <polygon points="800,585 845,620 820,663 780,632"/>
+  </g>
+  <g fill="#698896" font-family="Arial, sans-serif" font-size="18" font-weight="700" opacity=".85">
+    <text x="115" y="110">ITALIJA</text>
+    <text x="965" y="120">SLOVENIJA / HRVAŠKA</text>
+    <text x="530" y="410" fill="#438aa6" font-size="28">JADRANSKO MORJE</text>
+  </g>
+  <g fill="#8eb4c2" opacity=".7">
+    <circle cx="705" cy="182" r="5"/><circle cx="730" cy="218" r="4"/><circle cx="758" cy="255" r="4"/>
+    <circle cx="792" cy="328" r="5"/><circle cx="815" cy="390" r="4"/><circle cx="844" cy="450" r="5"/>
+    <circle cx="865" cy="515" r="4"/><circle cx="900" cy="575" r="5"/><circle cx="930" cy="642" r="4"/>
+  </g>
+</svg>
